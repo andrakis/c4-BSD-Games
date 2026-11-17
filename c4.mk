@@ -51,12 +51,12 @@ BSD_I_hack      := -I .bsd/hack
 
 BSD_HDRS  := $(wildcard $(BSD)/c4/*.h $(BSD)/c4/*/*.h) \
              $(wildcard src/c4ix/libc/include/*.h src/c4ix/libc/include/sys/*.h)
-BSD_CC    := ./c4sp32 -c 400000 src/c4sp/lisp/c4lc.lisp -O $(IMG_G) -mfuse -fno-builtin -c -conforming \
+BSD_CC    := $(call lc32,-c 400000) -O $(IMG_G) -mfuse -fno-builtin -c -conforming \
              -D C4BSD_GUEST=1 -I $(BSD)/c4 -I src/c4ix/libc/include -I games/pdcurses
 
 # bsd_unit GAME UNIT
 define bsd_unit
-.bsd/$(1)/$(notdir $(2)).c4o: $(BSD)/$(2).c $$(wildcard $(BSD)/$(dir $(2))*.h) $$(BSD_HDRS) $$(C4LC_LISP) .img_g | c4sp32
+.bsd/$(1)/$(notdir $(2)).c4o: $(BSD)/$(2).c $$(wildcard $(BSD)/$(dir $(2))*.h) $$(BSD_HDRS) $$(C4LC_LISP) .img_g | $(LC32_BIN)
 	@mkdir -p .bsd/$(1)
 	$$(BSD_CC) $(if $(filter $(1),$(BSD_CURSES)),-D BSD_CURSES_GAME=1) -I $(BSD)/c4/$(1) -I $(BSD)/$(dir $(2)) $(BSD_I_$(1)) $$< $$@ > /dev/null
 bsdgames-objs: .bsd/$(1)/$(notdir $(2)).c4o
@@ -64,10 +64,10 @@ endef
 $(foreach g,$(BSD_GAMES),$(foreach u,$(BSD_U_$(g)),$(eval $(call bsd_unit,$(g),$(u)))))
 
 bsdgames-objs: .bsd/c4bsd.c4o .bsd/c4bsd-jmp.c4o
-.bsd/c4bsd%.c4o: $(BSD)/c4/c4bsd%.c $(BSD_HDRS) $(C4LC_LISP) .img_g | c4sp32
+.bsd/c4bsd%.c4o: $(BSD)/c4/c4bsd%.c $(BSD_HDRS) $(C4LC_LISP) .img_g | $(LC32_BIN)
 	@mkdir -p .bsd
 	$(BSD_CC) $< $@ > /dev/null
-.bsd/c4bsd.c4o: $(BSD)/c4/c4bsd.c $(BSD_HDRS) $(C4LC_LISP) .img_g | c4sp32
+.bsd/c4bsd.c4o: $(BSD)/c4/c4bsd.c $(BSD_HDRS) $(C4LC_LISP) .img_g | $(LC32_BIN)
 	@mkdir -p .bsd
 	$(BSD_CC) $< $@ > /dev/null
 ifneq ($(BSD_CURSES),)
@@ -81,7 +81,7 @@ bsdgames-objs: .bsd/adventure/data.c4o
 	@mkdir -p .bsd/adventure
 	gcc -w -D_DEFAULT_SOURCE -include $(BSD)/c4/c4bsd.h -idirafter $(BSD)/c4 -I $(BSD)/adventure -o .bsd/adventure/setup $(BSD)/adventure/setup.c $(BSD)/c4/c4bsd.c
 	.bsd/adventure/setup $(BSD)/adventure/glorkz > $@
-.bsd/adventure/data.c4o: .bsd/adventure/data.c $(C4LC_LISP) .img_g | c4sp32
+.bsd/adventure/data.c4o: .bsd/adventure/data.c $(C4LC_LISP) .img_g | $(LC32_BIN)
 	$(BSD_CC) $< $@ > /dev/null
 
 # hack's objects' names, by its own tool, for both builds
