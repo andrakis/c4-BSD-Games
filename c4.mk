@@ -50,9 +50,12 @@ BSD_U_hack      := $(addprefix hack/,alloc hack.Decl hack.apply hack.bones hack 
 BSD_I_hack      := -I .bsd/hack
 
 BSD_HDRS  := $(wildcard $(BSD)/c4/*.h $(BSD)/c4/*/*.h) \
+             games/pdcurses/c4/stdbool.h \
              $(wildcard src/c4ix/libc/include/*.h src/c4ix/libc/include/sys/*.h)
+# games/pdcurses/c4 before libc: PDCurses' stdbool.h, so that bool is the byte
+# the library was built with (games/pdcurses/c4.mk)
 BSD_CC    := $(call lc32,-c 400000) -O $(IMG_G) -mfuse -fno-builtin -c -conforming \
-             -D C4BSD_GUEST=1 -I $(BSD)/c4 -I src/c4ix/libc/include -I games/pdcurses
+             -D C4BSD_GUEST=1 -I $(BSD)/c4 -I games/pdcurses/c4 -I src/c4ix/libc/include -I games/pdcurses
 
 # bsd_unit GAME UNIT
 define bsd_unit
