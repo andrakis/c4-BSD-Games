@@ -629,7 +629,39 @@ exec_to_objs () {
     eval echo \$$(slashdot_to_under $1)_objs
 }
 
-make_dirs_tmp="$(find $build_dirs -depth -type d) lib"
+# The rule for one object, from its source in the nearest directory above
+# it that has a Makefrag: the one GNU make's $dir/%.o patterns below give
+# it (the shortest stem), written out for a make with no pattern rules, as
+# pdpmake, C4IX's /bin/make. GNU make takes it before the pattern. The
+# shell's own, not dirname's: it runs for every object.
+object_rule () {
+    o_obj="$1"
+    o_dir="$o_obj"
+    while :; do
+	case "$o_dir" in
+	    (*/*) o_dir="${o_dir%/*}" ;;
+	    (*) return 0 ;;
+	esac
+	case " $make_dirs " in
+	    (*" $o_dir "*) break ;;
+	esac
+    done
+    if [ "$o_dir" = dab ]; then
+	return 0
+    fi
+    o_udir=$(slashdot_to_under $o_dir)
+    o_src="${o_obj%.o}.c"
+    cat >>GNUmakefile <<EOF
+$o_obj:	$o_src
+	\$(CC) \$(CFLAGS) \$(${o_udir}_CFLAGS) \$(${o_udir}_DEFS) \$(BASE_INCS) -I$o_dir \$(${o_udir}_INCS) -c $o_src -o \$@
+
+EOF
+}
+
+# Sorted, so GNUmakefile is the same on any filesystem (find gives the
+# order the directory has); reversed, so each directory still comes before
+# the one it is in, as -depth has it
+make_dirs_tmp="$(find $build_dirs -depth -type d |LC_ALL=C sort -r) lib"
 
 make_dirs=
 
@@ -740,6 +772,7 @@ while read prog objs; do
 	if [ "x$obj_dep_val" = "x" ]; then
 	    deps_to_inc="$deps_to_inc ${obj%%.o}.d"
 	    eval $obj_dep_var=y
+	    object_rule $obj
 	fi
     done
     if [ $dir = dab ]; then

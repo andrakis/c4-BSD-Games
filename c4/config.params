@@ -1,0 +1,39 @@
+# c4/config.params -- configure's answers for bsd-games built inside C4IX,
+# with its own c99 and make (c4's plan-bsdbuild, make test-c4ix-bsdbuild):
+#
+#   cp c4/config.params . && ash ./configure && make -f GNUmakefile nodep=true
+#
+# configure reads ./config.params (an answer is bsd_games_cfg_NAME) and, with
+# non_interactive, asks nothing. Under /usr/local, beside the bsdgames package
+# (the cross build: /usr/games/bsdgames, its names in /usr/games/bin).
+bsd_games_cfg_non_interactive=y
+bsd_games_cfg_install_prefix=
+# dab is C++; hunt a network daemon; dm hides games. atc's grammar wants
+# yacc and lex, which C4IX has not (the cross build has c4/atc/grammar.c).
+bsd_games_cfg_no_build_dirs="dab hunt dm atc"
+bsd_games_cfg_gamesdir=/usr/local/games
+bsd_games_cfg_usrbindir=/usr/local/bin
+bsd_games_cfg_man6dir=/usr/local/share/man/man6
+bsd_games_cfg_man8dir=/usr/local/share/man/man8
+bsd_games_cfg_docdir=/usr/local/share/doc/bsd-games
+bsd_games_cfg_sharedir=/usr/local/share/games
+bsd_games_cfg_varlibdir=/var/games
+# no chown: the staged tree is packaged, and pkg sets the owners
+bsd_games_cfg_do_chown=n
+bsd_games_cfg_gzip_manpages=n
+bsd_games_cfg_cc=c99
+bsd_games_cfg_optimize_flags=-O
+# c99 takes gcc's -W... and ignores them
+bsd_games_cfg_warning_flags=
+bsd_games_cfg_ncurses_lib=-lncurses
+bsd_games_cfg_ncurses_includes=
+bsd_games_cfg_use_libcrypto=n
+# C4IX has no less or more
+bsd_games_cfg_pager=cat
+bsd_games_cfg_offensive_fortunes=n
+# no /usr/share/dict on C4IX: a word list the build makes (as the cross
+# build's c4/tests/data.sh does), which boggle reads at build time and
+# hangman at run time
+bsd_games_cfg_dictionary_src=/usr/local/share/dict/words
+bsd_games_cfg_hangman_wordsfile=/usr/local/share/dict/words
+bsd_games_cfg_wtf_acronymfile=/usr/local/share/misc/acronyms

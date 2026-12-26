@@ -27,7 +27,9 @@
 # SUCH DAMAGE.
 
 monop_CLEANFILES := cards.pck
-monop_DIRS := $(GAMESDIR) $(MAN6DIR) $(shell dirname $(MONOP_CARDSFILE))
+# != and not $(shell): POSIX's, which pdpmake (C4IX's make) has too
+monop_datadir != dirname $(MONOP_CARDSFILE)
+monop_DIRS := $(GAMESDIR) $(MAN6DIR) $(monop_datadir)
 
 monop_all:	monop/monop monop/cards.pck monop/monop.6
 
