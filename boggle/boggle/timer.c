@@ -52,7 +52,9 @@ __RCSID("$NetBSD: timer.c,v 1.9 2004/01/27 20:30:29 jsm Exp $");
 #include <unistd.h>
 
 #include "bog.h"
+#if defined(C4BSD_GUEST) || defined(C4BSD_H)	/* c4: the cross build, on its shim (c4/c4bsd.h) */
 #include "c4input.h"
+#endif
 #include "extern.h"
 
 static int waitch(int);
@@ -114,5 +116,13 @@ void
 delay(tenths)
 	int tenths;
 {
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+	struct timespec duration;
+
+	duration.tv_nsec = (tenths % 10 ) * 100000000L;
+	duration.tv_sec = (long) (tenths / 10);
+	nanosleep(&duration, NULL);
+#else	/* c4: the cross build */
 	usleep(tenths * 100000);
+#endif
 }

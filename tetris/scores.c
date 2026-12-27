@@ -41,7 +41,9 @@
  *
  * Major whacks since then.
  */
+#if defined(C4BSD_GUEST) || defined(C4BSD_H)	/* c4: the cross build, on its shim (c4/c4bsd.h) */
 #include <sys/cdefs.h>
+#endif
 #include <err.h>
 #include <errno.h>
 #include <fcntl.h>

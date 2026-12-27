@@ -45,25 +45,49 @@ __RCSID("$NetBSD: dr_main.c,v 1.12 2003/08/07 09:37:42 agc Exp $");
 #include "extern.h"
 #include "driver.h"
 
+#if defined(C4BSD_GUEST) || defined(C4BSD_H)	/* c4: the cross build, on its shim (c4/c4bsd.h) */
 /*
  * c4: the driver is not a process of its own, which needs fork. pl_main.c calls
  * dr_init where it would have forked one, and newturn calls dr_turn every turn,
  * as the driver's loop did after its sleep(7). The driver's own records are
  * applied as it writes them (sync.c), in the same memory as the player's.
  */
+#endif
 int
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+dr_main(void)
+#else	/* c4: the cross build */
 dr_init(void)
+#endif
 {
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+	int n;
+#endif
 	struct ship *sp;
 	int nat[NNATION];
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+	int value = 0;
+#else	/* c4: the cross build */
 	int n;
+#endif
 
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+	signal(SIGINT, SIG_IGN);
+	signal(SIGQUIT, SIG_IGN);
+	signal(SIGTSTP, SIG_IGN);
+#endif
 	if (game < 0 || game >= NSCENE) {
 		fprintf(stderr, "DRIVER: Bad game number %d\n", game);
 		exit(1);
 	}
 	cc = &scene[game];
 	ls = SHIP(cc->vessels);
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+	if (sync_open() < 0) {
+		perror("driver: syncfile");
+		exit(1);
+	}
+#endif
 	for (n = 0; n < NNATION; n++)
 		nat[n] = 0;
 	foreachship(sp) {
@@ -84,6 +108,7 @@ dr_init(void)
 	}
 	windspeed = cc->windspeed;
 	winddir = cc->winddir;
+#if defined(C4BSD_GUEST) || defined(C4BSD_H)	/* c4: the cross build, on its shim (c4/c4bsd.h) */
 	return 0;
 }
 
@@ -117,12 +142,41 @@ dr_main(void)
 	signal(SIGQUIT, SIG_IGN);
 	signal(SIGTSTP, SIG_IGN);
 	dr_init();
+#endif
 	people = 0;
 	for (;;) {
 		sleep(7);
-		if (dr_turn() < 0)
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+		if (Sync() < 0) {
+			value = 1;
 			break;
+		}
+		if (next() < 0)
+#else	/* c4: the cross build */
+		if (dr_turn() < 0)
+#endif
+			break;
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+		unfoul();
+		checkup();
+		prizecheck();
+		moveall();
+		thinkofgrapples();
+		boardcomp();
+		compcombat();
+		resolve();
+		reload();
+		checksails();
+		if (Sync() < 0) {
+			value = 1;
+			break;
+		}
+#endif
 	}
 	sync_close(1);
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+	return value;
+#else	/* c4: the cross build */
 	return 0;
+#endif
 }

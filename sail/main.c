@@ -58,10 +58,20 @@ main(int argc, char **argv)
 {
 	char *p;
 	int a,i;
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+	int fd;
+#endif
 
 	gid = getgid();
 	egid = getegid();
 	setegid(gid);
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+
+	fd = open("/dev/null", O_RDONLY);
+	if (fd < 3)
+		exit(1);
+	close(fd);
+#endif
 
 	srandom((u_long)time(NULL));
 

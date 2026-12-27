@@ -64,7 +64,13 @@ int    *linect;			/* array of lengths of lines on screen (the
  /* two letter codes */
 char    tcap[] = "bccdceclcmhomcmlndup";
  /* corresponding strings */
+#ifdef __C4IX__
+/* c4: C4IX's loader cannot put a shared library's variable (libncurses's
+ * BC and UP) in a static initializer: filled where it is used */
+char  **tstr[10];
+#else
 char  **tstr[] = {&BC, &CD, &CE, &CL, &CM, &HO, &MC, &ML, &ND, &UP};
+#endif
 
 extern int     buffnum;		/* pointer to output buffer */
 
@@ -711,6 +717,10 @@ getcaps(s)
 		PC = 0;
 
 	bufp = tbuf;		/* get string entries */
+#ifdef __C4IX__
+	tstr[0] = &BC; tstr[1] = &CD; tstr[2] = &CE; tstr[3] = &CL; tstr[4] = &CM;
+	tstr[5] = &HO; tstr[6] = &MC; tstr[7] = &ML; tstr[8] = &ND; tstr[9] = &UP;
+#endif
 	cap = tstr;
 	for (code = tcap; *code; code += 2)
 		**cap++ = (char *) tgetstr(code, &bufp);

@@ -288,7 +288,9 @@ extern int game;
 extern int alive;
 extern int people;
 extern int hasdriver;
+#if defined(C4BSD_GUEST) || defined(C4BSD_H)	/* c4: the cross build, on its shim (c4/c4bsd.h) */
 extern int driving;		/* c4: the driver is in this program */
+#endif
 
 /* assorted.c */
 void table (struct ship *, struct ship *, int, int, int, int);
@@ -325,8 +327,10 @@ int mensent (struct ship *, struct ship *, int[3], struct ship **, int *,
 
 /* dr_main.c */
 int dr_main (void);
+#if defined(C4BSD_GUEST) || defined(C4BSD_H)	/* c4: the cross build, on its shim (c4/c4bsd.h) */
 int dr_init (void);
 int dr_turn (void);
+#endif
 
 /* game.c */
 int maxturns (struct ship *, char *);

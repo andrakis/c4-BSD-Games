@@ -323,10 +323,29 @@ topten()
 	int             occ_cnt = PERSMAX;
 	struct toptenentry *t0, *t1, *tprev;
 	const char     *recfile = RECORD;
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+	const char     *reclock = "record_lock";
+	int             sleepct = 300;
+#endif
 	FILE           *rfile;
 	int 		flg = 0;
 #define	HUP	if(!done_hup)
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+	while (link(recfile, reclock) == -1) {
+		HUP             perror(reclock);
+		if (!sleepct--) {
+			HUP             puts("I give up. Sorry.");
+			HUP             puts("Perhaps there is an old record_lock around?");
+			return;
+		}
+		HUP             printf("Waiting for access to record file. (%d)\n",
+				                       sleepct);
+		HUP(void) fflush(stdout);
+		sleep(1);
+	}
+#else	/* c4: the cross build */
 	/* c4: no link() to lock the record with, and one hack at a time */
+#endif
 	if (!(rfile = fopen(recfile, "r"))) {
 		HUP             puts("Cannot open record file!");
 		goto unlock;
@@ -464,7 +483,12 @@ topten()
 		if (!done_stopprint)
 			(void) outentry(0, t0, 1);
 	(void) fclose(rfile);
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+unlock:
+	(void) unlink(reclock);
+#else	/* c4: the cross build */
 unlock:	;
+#endif
 }
 
 void

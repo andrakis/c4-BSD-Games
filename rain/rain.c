@@ -106,7 +106,9 @@ main(int argc, char **argv)
 	(void)signal(SIGTERM, onsig);
 
 	curs_set(0);
+#if defined(C4BSD_GUEST) || defined(C4BSD_H)	/* c4: the cross build, on its shim (c4/c4bsd.h) */
 	nodelay(stdscr, TRUE);
+#endif
 	for (j = 4; j >= 0; --j) {
 		xpos[j] = random() % cols + 2;
 		ypos[j] = random() % lines + 2;
@@ -145,12 +147,18 @@ main(int argc, char **argv)
 		xpos[j] = x;
 		ypos[j] = y;
 		refresh();
+#if defined(C4BSD_GUEST) || defined(C4BSD_H)	/* c4: the cross build, on its shim (c4/c4bsd.h) */
 		if (getch() != ERR)
 			onsig(0);
+#endif
 		if (delay)
 			usleep(delay);
 		else
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+			tcdrain(STDOUT_FILENO);
+#else	/* c4: the cross build */
 			napms(60);
+#endif
 	}
 }
 

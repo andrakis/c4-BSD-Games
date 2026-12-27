@@ -106,10 +106,17 @@
  */
 struct rm {
 	char scrsym;
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+	unsigned typ:5;
+	unsigned new:1;
+	unsigned seen:1;
+	unsigned lit:1;
+#else	/* c4: the cross build */
 	uchar typ;
 	uchar new;
 	uchar seen;
 	uchar lit;
+#endif
 };
 extern struct rm levl[COLNO][ROWNO];
 #endif /* _DEF_RM_H_ */

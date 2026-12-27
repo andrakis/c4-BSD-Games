@@ -72,7 +72,11 @@ int done_curses;
 int loaded, fired, changed, repaired;
 int dont_adjust;
 int viewrow, viewcol;
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+char movebuf[sizeof SHIP(0)->file->movebuf];
+#else	/* c4: the cross build */
 char movebuf[10];		/* c4: sizeof SHIP(0)->file->movebuf, which c4lc can't size an array by */
+#endif
 int player;
 struct ship *ms;		/* memorial structure, &cc->ship[player] */
 struct File *mf;		/* ms->file */
@@ -132,8 +136,10 @@ newturn(int n __attribute__((__unused__)))
 		else
 			mf->readyR = R_LOADED;
 	}
+#if defined(C4BSD_GUEST) || defined(C4BSD_H)	/* c4: the cross build, on its shim (c4/c4bsd.h) */
 	if (driving && dr_turn() < 0)	/* c4: the driver's turn, here */
 		hasdriver = 0;
+#endif
 	if (!hasdriver)
 		Write(W_DDEAD, SHIP(0), 0, 0, 0, 0);
 

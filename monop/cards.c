@@ -69,7 +69,11 @@ init_decks()
 {
 	int32_t nc;
 
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+	if ((deckf=fopen(cardfile, "r")) == NULL) {
+#else	/* c4: the cross build */
 	if ((deckf=fopen(bsdc_path(cardfile), "r")) == NULL) {
+#endif
 file_err:
 		perror(cardfile);
 		exit(1);

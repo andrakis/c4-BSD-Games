@@ -105,6 +105,14 @@ main(argc, argv)
 	char           *dir;
 #endif
 
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+	/* Check for dirty tricks with closed fds 0, 1, 2 */
+	fd = open("/dev/null", O_RDONLY);
+	if (fd < 3)
+		exit(1);
+	close(fd);
+
+#endif
 	hname = argv[0];
 	hackpid = getpid();
 

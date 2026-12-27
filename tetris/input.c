@@ -38,7 +38,9 @@
  * Tetris input.
  */
 
+#if defined(C4BSD_GUEST) || defined(C4BSD_H)	/* c4: the cross build, on its shim (c4/c4bsd.h) */
 #include <sys/cdefs.h>
+#endif
 #include <sys/types.h>
 #include <sys/time.h>
 #include <sys/poll.h>
@@ -47,8 +49,10 @@
 #include <unistd.h>
 
 #include "input.h"
+#if defined(C4BSD_GUEST) || defined(C4BSD_H)	/* c4: the cross build, on its shim (c4/c4bsd.h) */
 #include <curses.h>
 #include "c4input.h"
+#endif
 #include "tetris.h"
 
 /* return true iff the given timeval is positive */

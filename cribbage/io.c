@@ -245,7 +245,11 @@ incard(crd)
 
 	retval = FALSE;
 	rnk = sut = EMPTY;
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+	if (!(line = getline()))
+#else	/* c4: the cross build */
 	if (!(line = crib_getline()))
+#endif
 		goto gotit;
 	p = p1 = line;
 	while (*p1 != ' ' && *p1 != '\0')
@@ -346,7 +350,11 @@ number(lo, hi, prompt)
 
 	for (sum = 0;;) {
 		msg(prompt);
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+		if (!(p = getline()) || *p == '\0') {
+#else	/* c4: the cross build */
 		if (!(p = crib_getline()) || *p == '\0') {
+#endif
 			msg(quiet ? "Not a number" :
 			    "That doesn't look like a number");
 			continue;
@@ -528,12 +536,16 @@ over:
 }
 
 /*
- * crib_getline:
+ * getline: (crib_getline in the cross build, c4/c4bsd.h)
  *      Reads the next line up to '\n' or EOF.  Multiple spaces are
  *	compressed to one space; a space is inserted before a ','
  */
 char *
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+getline()
+#else	/* c4: the cross build */
 crib_getline()
+#endif
 {
 	char *sp;
 	int c, oy, ox;

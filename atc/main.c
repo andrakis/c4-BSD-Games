@@ -214,7 +214,11 @@ read_file(s)
 	int		retval;
 
 	file = s;
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+	yyin = fopen(s, "r");
+#else	/* c4: the cross build */
 	yyin = fopen(atc_path(s), "r");
+#endif
 	if (yyin == NULL) {
 		warn("fopen %s", s);
 		return (-1);
@@ -238,7 +242,11 @@ default_game()
 	strcpy(games, _PATH_GAMES);
 	strcat(games, GAMES);
 
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+	if ((fp = fopen(games, "r")) == NULL) {
+#else	/* c4: the cross build */
 	if ((fp = fopen(atc_path(games), "r")) == NULL) {
+#endif
 		warn("fopen %s", games);
 		return (NULL);
 	}
@@ -265,7 +273,11 @@ okay_game(s)
 	strcpy(games, _PATH_GAMES);
 	strcat(games, GAMES);
 
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+	if ((fp = fopen(games, "r")) == NULL) {
+#else	/* c4: the cross build */
 	if ((fp = fopen(atc_path(games), "r")) == NULL) {
+#endif
 		warn("fopen %s", games);
 		return (NULL);
 	}
@@ -299,7 +311,11 @@ list_games()
 	strcpy(games, _PATH_GAMES);
 	strcat(games, GAMES);
 
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+	if ((fp = fopen(games, "r")) == NULL) {
+#else	/* c4: the cross build */
 	if ((fp = fopen(atc_path(games), "r")) == NULL) {
+#endif
 		warn("fopen %s", games);
 		return (-1);
 	}

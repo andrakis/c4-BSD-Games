@@ -62,7 +62,9 @@
 #include <curses.h>
 
 int	main(int, char **);
+#if defined(C4BSD_GUEST) || defined(C4BSD_H)	/* c4: the cross build, on its shim (c4/c4bsd.h) */
 void	ph_files(void);		/* c4 */
+#endif
 
 int
 main(argc, argv)
@@ -290,8 +292,12 @@ initialstate()
 	if ((Login = getlogin()) == NULL)
 		Login = getpwuid(getuid())->pw_name;
 
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+	/* open some files */
+#else	/* c4: the cross build */
 	/* open some files: c4, made here first if they aren't (c4/phantasia/phfiles.c) */
 	ph_files();
+#endif
 	if ((Playersfp = fopen(_PATH_PEOPLE, "r+")) == NULL)
 		error(_PATH_PEOPLE);
 	/* NOTREACHED */

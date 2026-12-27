@@ -66,9 +66,15 @@
 struct trap {
 	struct trap *ntrap;
 	xchar tx,ty;
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+	unsigned ttyp:5;
+	unsigned tseen:1;
+	unsigned once:1;
+#else	/* c4: the cross build */
 	uchar ttyp;
 	uchar tseen;
 	uchar once;
+#endif
 };
 
 extern struct trap *ftrap;

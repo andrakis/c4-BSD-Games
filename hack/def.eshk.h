@@ -67,8 +67,13 @@
 #define	BILLSZ	200
 struct bill_x {
 	unsigned bo_id;
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+	unsigned useup:1;
+	unsigned bquan:7;
+#else	/* c4: the cross build */
 	uchar useup;
 	uchar bquan;
+#endif
 	unsigned price;		/* price per unit */
 };
 

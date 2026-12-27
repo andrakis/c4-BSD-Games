@@ -474,7 +474,11 @@ l4090:
 			default:
 				bug(102);
 			}
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+		l9020: case 2:	/* drop = 9020 */
+#else	/* c4: the cross build */
 		case 2: l9020:	/* drop = 9020 */
+#endif
 			switch (trdrop()) {
 			case 2011:
 				goto l2011;
@@ -497,7 +501,11 @@ l4090:
 			default:
 				bug(107);
 			}
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+		l9040: case 4:
+#else	/* c4: the cross build */
 		case 4: l9040: ;
+#endif
 		case 6:	/* open, close */
 			switch (tropen()) {
 			case 2011:
@@ -547,7 +555,11 @@ l4090:
 		case 30:
 		case 31:	/* suspend, hours */
 			goto l2011;
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+		l9120: case 12:/* kill */
+#else	/* c4: the cross build */
 		case 12: l9120:/* kill */
+#endif
 			switch (trkill()) {
 			case 8000:
 				goto l8000;
@@ -562,7 +574,11 @@ l4090:
 			default:
 				bug(112);
 			}
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+		l9130: case 13:/* pour */
+#else	/* c4: the cross build */
 		case 13: l9130:/* pour */
+#endif
 			if (obj == bottle || obj == 0)
 				obj = liq();
 			if (obj == 0)
@@ -600,7 +616,11 @@ l4090:
 			    || obj == bear)
 				spk = 71;
 			goto l2011;
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+		l9150: case 15:/* 9150 - drink */
+#else	/* c4: the cross build */
 		case 15: l9150:/* 9150 - drink */
+#endif
 			if (obj == 0 && liqloc(loc) != water && (liq() != water
 				|| !here(bottle)))
 				goto l8000;
@@ -644,14 +664,22 @@ l4090:
 			if (toting(obj))
 				spk = 24;
 			goto l2011;
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+		l9210: case 21:/* feed */
+#else	/* c4: the cross build */
 		case 21: l9210:/* feed */
+#endif
 			switch (trfeed()) {
 			case 2011:
 				goto l2011;
 			default:
 				bug(114);
 			}
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+		l9220: case 22:/* fill */
+#else	/* c4: the cross build */
 		case 22: l9220:/* fill */
+#endif
 			switch (trfill()) {
 			case 2011:
 				goto l2011;
@@ -662,7 +690,11 @@ l4090:
 			default:
 				bug(115);
 			}
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+		l9230: case 23:/* blast */
+#else	/* c4: the cross build */
 		case 23: l9230:/* blast */
+#endif
 			if (prop[rod2] < 0 || !closed)
 				goto l2011;
 			bonus = 133;
@@ -672,7 +704,11 @@ l4090:
 				bonus = 135;
 			rspeak(bonus);
 			done(2);
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+		l9270: case 27:/* read */
+#else	/* c4: the cross build */
 		case 27: l9270:/* read */
+#endif
 			if (dark())
 				goto l5190;
 			if (obj == magzin)

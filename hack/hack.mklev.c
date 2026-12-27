@@ -149,6 +149,11 @@ makelevel()
 		 * monster was on the stairs. Conclusion: we have to check
 		 * for monsters on the stairs anyway.
 		 */
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+		if (!rn2(3))
+			(void)
+				makemon((struct permonst *) 0, somex(), somey());
+#else	/* c4: the cross build */
 		/*
 		 * c4: x, then y, in every build: the order of a call's
 		 * arguments is open, and gcc's and c4lc's differ
@@ -158,29 +163,43 @@ makelevel()
 			y = somey();
 			(void) makemon((struct permonst *) 0, x, y);
 		}
+#endif
 
 		/* put traps and mimics inside */
 		goldseen = FALSE;
 		while (!rn2(8 - (dlevel / 6)))
 			mktrap(0, 0, croom);
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+		if (!goldseen && !rn2(3))
+			mkgold(0L, somex(), somey());
+#else	/* c4: the cross build */
 		if (!goldseen && !rn2(3)) {
 			x = somex();
 			y = somey();
 			mkgold(0L, x, y);
 		}
+#endif
 		if (!rn2(3)) {
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+			(void) mkobj_at(0, somex(), somey());
+#else	/* c4: the cross build */
 			x = somex();
 			y = somey();
 			(void) mkobj_at(0, x, y);
+#endif
 			tryct = 0;
 			while (!rn2(5)) {
 				if (++tryct > 100) {
 					printf("tryct overflow4\n");
 					break;
 				}
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+				(void) mkobj_at(0, somex(), somey());
+#else	/* c4: the cross build */
 				x = somex();
 				y = somey();
 				(void) mkobj_at(0, x, y);
+#endif
 			}
 		}
 	}

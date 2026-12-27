@@ -151,11 +151,17 @@ main(argc, argv)
 	rawscores = open(_PATH_RAWSCORES, O_RDWR|O_CREAT, 0664);
 	if (rawscores < 0) {
 		warn("open %s", _PATH_RAWSCORES);
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+		sleep(2);
+#endif
 	} else if (rawscores < 3)
 		exit(1);
 	logfile = fopen(_PATH_LOGFILE, "a");
 	if (logfile == NULL) {
 		warn("fopen %s", _PATH_LOGFILE);
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+		sleep(2);
+#endif
 	}
 	setregid(getgid(), getgid());
 

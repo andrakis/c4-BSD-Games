@@ -140,6 +140,12 @@ main(argc, argv)
 	egid = getegid();
 	setegid(gid);
 
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+	fd = open("/dev/null", O_RDONLY);
+	if (fd < 3)
+		exit(1);
+	close(fd);
+#endif
 
 	keys = "jkl pq";
 
@@ -195,11 +201,19 @@ main(argc, argv)
 		key_write[4], key_write[5]);
 
 	(void)signal(SIGINT, onintr);
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+	scr_init();
+#else	/* c4: the cross build */
 	tscr_init();
+#endif
 	setup_board();
 
 	srandom(getpid());
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+	scr_set();
+#else	/* c4: the cross build */
 	tscr_set();
+#endif
 
 	pos = A_FIRST*B_COLS + (B_COLS/2)-1;
 	nextshape = randshape();

@@ -241,7 +241,11 @@ ask(str)
 }
 
 int
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+getline(buf, size)
+#else	/* c4: the cross build */
 gom_getline(buf, size)
+#endif
 	char *buf;
 	int size;
 {

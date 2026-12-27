@@ -90,6 +90,13 @@
 
 #define WIZARD  "bruno"	/* the person allowed to use the -D option */
 #define RECORD	"record"/* the file containing the list of topscorers */
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+#define	NEWS	"news"	/* the file containing the latest hack news */
+#define	HELP	"help"	/* the file containing a description of the commands */
+#define	SHELP	"hh"	/* abbreviated form of the same */
+#define	RUMORFILE	"rumors"	/* a file with fortune cookies */
+#define	DATAFILE	"data"	/* a file giving the meaning of symbols used */
+#else	/* c4: the cross build */
 /* #define	NEWS	"news" */	/* c4: there is no news */
 /* c4: hack's own files are with the games' data (c4/c4bsd.h), and what it
  * writes is in the current directory */
@@ -97,6 +104,7 @@
 #define	SHELP	bsdc_path("hackhh")	/* abbreviated form of the same */
 #define	RUMORFILE	bsdc_path("hackrumo")	/* a file with fortune cookies */
 #define	DATAFILE	bsdc_path("hackdata")	/* a file giving the meaning of symbols used */
+#endif
 #define	FMASK	0660	/* file creation mask */
 #define	HLOCK	"perm"	/* an empty file used for locking purposes */
 #define LLOCK	"safelock"	/* link to previous */
@@ -122,10 +130,18 @@
 #define	MAILCKFREQ	100	
 
 
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+#define SHELL		/* do not delete the '!' command */
+#else	/* c4: the cross build */
 /* #define SHELL */		/* c4: no fork, so no '!' command */
+#endif
 
 #ifdef BSD
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+#define	SUSPEND		/* let ^Z suspend the game */
+#else	/* c4: the cross build */
 /* #define	SUSPEND */		/* c4: nothing to suspend it to */
+#endif
 #endif /* BSD */
 #endif /* UNIX */
 
@@ -200,10 +216,16 @@ typedef	xchar	boolean;		/* 0 or 1 */
  *	#define Bitfield(x,n)	uchar x
  * since the bitfields used never have more than 7 bits. (Most have 1 bit.)
  */
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+#define	Bitfield(x,n)	unsigned x:n
+#else	/* c4: the cross build */
 #define	Bitfield(x,n)	uchar x		/* c4: c4lc has no bitfields */
+#endif
 
 #define	SIZE(x)	(int)(sizeof(x) / sizeof(x[0]))
+#if defined(C4BSD_GUEST) || defined(C4BSD_H)	/* c4: the cross build, on its shim (c4/c4bsd.h) */
 
 #include "c4hack.h"	/* c4: its terminal is curses */
+#endif
 
 #endif /* CONFIG */

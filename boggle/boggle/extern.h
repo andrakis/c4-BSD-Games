@@ -43,7 +43,11 @@ void	 delay(int);
 long	 dictseek(FILE *, long, int);
 void	 findword(void);
 void	 flushin(FILE *);
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+char	*getline(char *);
+#else	/* c4: the cross build */
 char	*bog_getline(char *);
+#endif
 void	 getword(char *);
 int	 help(void);
 int	 inputch(void);

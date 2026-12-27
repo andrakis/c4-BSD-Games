@@ -72,6 +72,11 @@ static	void	stopset(int) __attribute__((__noreturn__));
  */
 extern char	PC, *BC, *UP;	/* tgoto requires globals: ugh! */
 static char BCdefault[] = "\b";
+#ifdef __C4IX__
+/* c4: C4IX's loader cannot put a shared library's variable (libncurses's
+ * BC and UP) in a static initializer: read into these, then copied */
+static char *tc_BC, *tc_UP;
+#endif
 #ifndef NCURSES_VERSION
 short	ospeed;
 #endif
@@ -109,13 +114,21 @@ struct tcsinfo {	/* termcap string info; some abbrevs above */
 #ifdef unneeded
 	{"cr", &CRstr},
 #endif
+#ifdef __C4IX__
+	{"le", &tc_BC},
+#else
 	{"le", &BC},		/* move cursor left one space */
+#endif
 	{"pc", &pcstr},
 	{"se", &SEstr},
 	{"so", &SOstr},
 	{"te", &TEstr},
 	{"ti", &TIstr},
+#ifdef __C4IX__
+	{"up", &tc_UP},
+#else
 	{"up", &UP},		/* cursor up */
+#endif
 	{ {0}, NULL}
 };
 
@@ -147,7 +160,11 @@ put(c)
  * Set up from termcap.
  */
 void
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+scr_init()
+#else	/* c4: the cross build */
 tscr_init()
+#endif
 {
 	static int bsflag, xsflag, sgnum;
 #ifdef unneeded
@@ -191,6 +208,10 @@ tscr_init()
 		for (p = tcnums; p->tcaddr; p++)
 			*p->tcaddr = tgetnum(p->tcname);
 	}
+#ifdef __C4IX__
+	BC = tc_BC;
+	UP = tc_UP;
+#endif
 	if (bsflag)
 		BC = BCdefault;
 	else if (BC == NULL && bcstr != NULL)
@@ -238,7 +259,11 @@ scr_stop(sig)
 	sigemptyset(&sigset);
 	sigaddset(&sigset, sig);
 	(void) sigprocmask(SIG_UNBLOCK, &sigset, (sigset_t *)0);
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+	scr_set();
+#else	/* c4: the cross build */
 	tscr_set();
+#endif
 	scr_msg(key_msg, 1);
 }
 
@@ -246,7 +271,11 @@ scr_stop(sig)
  * Set up screen mode.
  */
 void
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+scr_set()
+#else	/* c4: the cross build */
 tscr_set()
+#endif
 {
 	struct winsize ws;
 	struct termios newtt;

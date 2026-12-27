@@ -128,7 +128,11 @@ get_file(file)
 	size_t len;
 	char *lp;
 
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+	if ((fp = fopen(file, "r")) == NULL)
+#else	/* c4: the cross build */
 	if ((fp = fopen(bsdc_path(file), "r")) == NULL)
+#endif
 		err(1, "%s", file);
 
 	/*
@@ -167,7 +171,18 @@ show_index()
 	FILE *pf;
 	const char *pager;
 
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+	if (!isatty(1))
+		pager = "cat";
+	else {
+		if (!(pager = getenv("PAGER")) || (*pager == 0))
+			pager = _PATH_PAGER;
+	}
+	if ((pf = popen(pager, "w")) == NULL)
+		err(1, "%s", pager);
+#else	/* c4: the cross build */
 	pf = stdout;
+#endif
 	(void)fprintf(pf, "Subjects:\n\n");
 	for (qp = qlist.q_next; qp; qp = qp->q_next) {
 		for (s = next_cat(qp->q_text); s; s = next_cat(s)) {
@@ -182,6 +197,9 @@ show_index()
 "For example, \"quiz victim killer\" prints a victim's name and you reply",
 "with the killer, and \"quiz killer victim\" works the other way around.",
 "Type an empty line to get the correct answer.");
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+	(void)pclose(pf);
+#endif
 }
 
 void

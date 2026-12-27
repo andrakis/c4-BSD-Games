@@ -79,7 +79,11 @@ __RCSID("$NetBSD: hack.u_init.c,v 1.8 2004/11/05 21:30:32 dsl Exp $");
 
 struct you      zerou;
 char            pl_character[PL_CSIZ];
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+const char *(roles[]) = {	/* must all have distinct first letter */
+#else	/* c4: the cross build */
 const char *roles[] = {	/* c4: c4lc takes no *(roles[]) */	/* must all have distinct first letter */
+#endif
 	/* roles[4] may be changed to -woman */
 	"Tourist", "Speleologist", "Fighter", "Knight",
 	"Cave-man", "Wizard"

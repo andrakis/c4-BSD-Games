@@ -99,7 +99,15 @@ main(argc, argv)
 
 	color = curmove = 0;
 
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+	prog = strrchr(argv[0], '/');
+	if (prog)
+		prog++;
+	else
+		prog = argv[0];
+#else	/* c4: the cross build */
 	prog = "gomoku";
+#endif
 
 	while ((ch = getopt(argc, argv, "bcdD:u")) != -1) {
 		switch (ch) {
@@ -151,7 +159,11 @@ again:
 		if (inputfp == NULL && test == 0) {
 			for (;;) {
 				ask("black or white? ");
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+				getline(buf, sizeof(buf));
+#else	/* c4: the cross build */
 				gom_getline(buf, sizeof(buf));
+#endif
 				if (buf[0] == 'b' || buf[0] == 'B') {
 					color = BLACK;
 					break;
@@ -168,7 +180,11 @@ again:
 		}
 	} else {
 		setbuf(stdout, 0);
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+		getline(buf, sizeof(buf));
+#else	/* c4: the cross build */
 		gom_getline(buf, sizeof(buf));
+#endif
 		if (strcmp(buf, "black") == 0)
 			color = BLACK;
 		else if (strcmp(buf, "white") == 0)
@@ -240,7 +256,11 @@ again:
 		getinput:
 			if (interactive)
 				ask("move? ");
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+			if (!getline(buf, sizeof(buf))) {
+#else	/* c4: the cross build */
 			if (!gom_getline(buf, sizeof(buf))) {
+#endif
 				curmove = RESIGN;
 				break;
 			}
@@ -252,7 +272,11 @@ again:
 					FILE *fp;
 
 					ask("save file name? ");
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+					(void)getline(buf, sizeof(buf));
+#else	/* c4: the cross build */
 					(void)gom_getline(buf, sizeof(buf));
+#endif
 					if ((fp = fopen(buf, "w")) == NULL) {
 						glog("cannot create save file");
 						goto getinput;
@@ -305,14 +329,22 @@ again:
 		if (i != RESIGN) {
 		replay:
 			ask("replay? ");
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+			if (getline(buf, sizeof(buf)) &&
+#else	/* c4: the cross build */
 			if (gom_getline(buf, sizeof(buf)) &&
+#endif
 			    (buf[0] == 'y' || buf[0] == 'Y'))
 				goto again;
 			if (strcmp(buf, "save") == 0) {
 				FILE *fp;
 
 				ask("save file name? ");
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+				(void)getline(buf, sizeof(buf));
+#else	/* c4: the cross build */
 				(void)gom_getline(buf, sizeof(buf));
+#endif
 				if ((fp = fopen(buf, "w")) == NULL) {
 					glog("cannot create save file");
 					goto replay;
@@ -363,7 +395,11 @@ whatsup(signum)
 		quit();
 top:
 	ask("cmd? ");
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+	if (!getline(fmtbuf, sizeof(fmtbuf)))
+#else	/* c4: the cross build */
 	if (!gom_getline(fmtbuf, sizeof(fmtbuf)))
+#endif
 		quit();
 	switch (*fmtbuf) {
 	case '\0':

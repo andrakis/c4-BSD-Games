@@ -39,7 +39,9 @@ struct situatn {
 	int	mg[4];
 	int	new1;
 	int	new2;
-	const char	*const (*com[8]);
+	/* c4: the same type as upstream's *const (*com[8]): c4lc takes a
+	 * declarator in parentheses for a function pointer's */
+	const char	*const *com[8];
 };
 
 

@@ -48,7 +48,15 @@ extern char *SOstr;		/* begin standout mode */
 int	put(int);		/* just calls putchar; for tputs */
 void	scr_clear(void);
 void	scr_end(void);
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+void	scr_init(void);
+#else	/* c4: the cross build */
 void	tscr_init(void);
+#endif
 void	scr_msg(char *, int);
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+void	scr_set(void);
+#else	/* c4: the cross build */
 void	tscr_set(void);
+#endif
 void	scr_update(void);

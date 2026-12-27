@@ -68,7 +68,11 @@ setup()
 	}
 
 	srand(time(NULL) + getpid());
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+	if ((Dict = fopen(Dict_name, "r")) == NULL) {
+#else	/* c4: the cross build */
 	if ((Dict = fopen(bsdc_path(Dict_name), "r")) == NULL) {
+#endif
 		endwin();
 		err(1, "fopen %s", Dict_name);
 	}

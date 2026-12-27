@@ -336,7 +336,11 @@ playgame()
 	}
 
 	while (1) {
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+		if (getline(buf) == NULL) {
+#else	/* c4: the cross build */
 		if (bog_getline(buf) == NULL) {
+#endif
 			if (feof(stdin))
 				clearerr(stdin);
 			break;

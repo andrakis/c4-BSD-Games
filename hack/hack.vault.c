@@ -103,7 +103,11 @@ struct fakecorridor {
 struct egd {
 	int             fcbeg, fcend;	/* fcend: first unused pos */
 	xchar           gdx, gdy;	/* goal of guard's walk */
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+	unsigned        gddone:1;
+#else	/* c4: the cross build */
 	uchar        gddone;
+#endif
 	struct fakecorridor fakecorr[FCSIZ];
 };
 

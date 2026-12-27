@@ -133,7 +133,11 @@ gettty()
 	if (tcgetattr(0, &inittyb) < 0)
 		perror("Hack (gettty)");
 	curttyb = inittyb;
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+	ospeed = cfgetospeed(&inittyb);
+#else	/* c4: the cross build */
 	/* c4: no termcap, so no ospeed */
+#endif
 	erase_char = inittyb.c_cc[VERASE];
 	kill_char = inittyb.c_cc[VKILL];
 	getioctls();

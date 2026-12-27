@@ -52,6 +52,25 @@ hack/hack.unix.d hack/hack.vault.d hack/hack.version.d \
 hack/hack.wield.d hack/hack.wizard.d hack/hack.worm.d hack/hack.worn.d \
 hack/hack.zap.d hack/rnd.d:	hack/hack.onames.h
 
+# c4: the objects too, for a build with nodep=true, which makes no .d
+# (C4IX's own build: its make, pdpmake, has no -include of them)
+hack/alloc.o hack/hack.Decl.o hack/hack.apply.o hack/hack.bones.o \
+hack/hack.o hack/hack.cmd.o hack/hack.do.o hack/hack.do_name.o \
+hack/hack.do_wear.o hack/hack.dog.o hack/hack.eat.o hack/hack.end.o \
+hack/hack.engrave.o hack/hack.fight.o hack/hack.invent.o \
+hack/hack.ioctl.o hack/hack.lev.o hack/hack.main.o hack/hack.makemon.o \
+hack/hack.mhitu.o hack/hack.mklev.o hack/hack.mkmaze.o \
+hack/hack.mkobj.o hack/hack.mkshop.o hack/hack.mon.o hack/hack.monst.o \
+hack/hack.o_init.o hack/hack.objnam.o hack/hack.options.o \
+hack/hack.pager.o hack/hack.potion.o hack/hack.pri.o hack/hack.read.o \
+hack/hack.rip.o hack/hack.rumors.o hack/hack.save.o hack/hack.search.o \
+hack/hack.shk.o hack/hack.shknam.o hack/hack.steal.o \
+hack/hack.termcap.o hack/hack.timeout.o hack/hack.topl.o \
+hack/hack.track.o hack/hack.trap.o hack/hack.tty.o hack/hack.u_init.o \
+hack/hack.unix.o hack/hack.vault.o hack/hack.version.o \
+hack/hack.wield.o hack/hack.wizard.o hack/hack.worm.o hack/hack.worn.o \
+hack/hack.zap.o hack/rnd.o:	hack/hack.onames.h
+
 hack_install:	hack_all
 	$(INSTALL_SCORE_GAME) hack/hack $(INSTALL_PREFIX)$(GAMESDIR)/hack
 	$(HIDE_GAME) hack

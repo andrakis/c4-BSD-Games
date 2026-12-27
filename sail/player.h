@@ -89,7 +89,11 @@ extern int done_curses;
 extern int loaded, fired, changed, repaired;
 extern int dont_adjust;
 extern int viewrow, viewcol;
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+extern char movebuf[sizeof SHIP(0)->file->movebuf];
+#else	/* c4: the cross build */
 extern char movebuf[];
+#endif
 extern char version[];
 extern int player;
 extern struct ship *ms;		/* memorial structure, &cc->ship[player] */

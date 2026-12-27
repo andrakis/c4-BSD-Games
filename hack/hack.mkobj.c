@@ -211,6 +211,9 @@ void
 mkgold(long num, int x, int y)
 {
 	struct gold    *gold;
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+	long            amount = (num ? num : 1 + (rnd(dlevel + 2) * rnd(30)));
+#else	/* c4: the cross build */
 	long            amount;
 	long            a;
 
@@ -221,6 +224,7 @@ mkgold(long num, int x, int y)
 		a = rnd(dlevel + 2);
 		amount = 1 + a * rnd(30);
 	}
+#endif
 
 	if ((gold = g_at(x, y)) != NULL)
 		gold->amount += amount;

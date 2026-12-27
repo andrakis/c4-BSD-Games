@@ -68,7 +68,11 @@
 struct wseg {
 	struct wseg *nseg;
 	xchar wx,wy;
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+	unsigned wdispl:1;
+#else	/* c4: the cross build */
 	uchar wdispl;
+#endif
 };
 
 #define newseg()	(struct wseg *) alloc(sizeof(struct wseg))

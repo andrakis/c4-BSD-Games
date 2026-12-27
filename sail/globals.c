@@ -563,4 +563,6 @@ int game;
 int alive;
 int people;
 int hasdriver;
+#if defined(C4BSD_GUEST) || defined(C4BSD_H)	/* c4: the cross build, on its shim (c4/c4bsd.h) */
 int driving;		/* c4: dr_main.c */
+#endif

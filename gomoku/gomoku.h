@@ -263,7 +263,11 @@ extern	int	debug;
 
 void	bdinit(struct spotstr *);
 void	init_overlap(void);
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+int	getline(char *, int);
+#else	/* c4: the cross build */
 int	gom_getline(char *, int);
+#endif
 void	ask(const char *);
 void	dislog(const char *);
 void	bdump(FILE *);

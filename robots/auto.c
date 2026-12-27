@@ -57,7 +57,9 @@
  *			FI
  *		FI
  */
+#if defined(C4BSD_GUEST) || defined(C4BSD_H)	/* c4: the cross build, on its shim (c4/c4bsd.h) */
 #include <sys/cdefs.h>
+#endif
 #include "robots.h"
 
 #define ABS(a) (((a)>0)?(a):-(a))

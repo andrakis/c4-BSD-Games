@@ -168,7 +168,11 @@ prwidth(base, indx)
  * - doesn't accept words longer than MAXWORDLEN or containing caps
  */
 char *
+#if !defined(C4BSD_GUEST) && !defined(C4BSD_H)	/* c4: upstream's, on a real libc */
+getline(q)
+#else	/* c4: the cross build */
 bog_getline(q)
+#endif
 	char *q;
 {
 	int ch, done;

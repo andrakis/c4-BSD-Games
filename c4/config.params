@@ -25,6 +25,9 @@ bsd_games_cfg_cc=c99
 bsd_games_cfg_optimize_flags=-O
 # c99 takes gcc's -W... and ignores them
 bsd_games_cfg_warning_flags=
+# the BSDs' names (u_char, u_int64_t: libc's sys/types.h), which glibc
+# gives without asking
+bsd_games_cfg_other_cflags=-D_DEFAULT_SOURCE
 bsd_games_cfg_ncurses_lib=-lncurses
 bsd_games_cfg_ncurses_includes=
 bsd_games_cfg_use_libcrypto=n

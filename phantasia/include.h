@@ -4,7 +4,9 @@
  * include.h - includes all important files for Phantasia
  */
 
+#if defined(C4BSD_GUEST) || defined(C4BSD_H)	/* c4: the cross build, on its shim (c4/c4bsd.h) */
 #include <sys/cdefs.h>	/* c4: c4/c4bsd.h */
+#endif
 #include <ctype.h>
 #include <errno.h>
 #include <math.h>
