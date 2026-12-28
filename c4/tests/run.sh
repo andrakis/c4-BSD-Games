@@ -83,6 +83,33 @@ for g in "$@"; do
     echo "$g: C4DOS's is the same"
 done
 
+# script FILE: shell lines that write FILE's bytes into script.in, as printf
+# lines of printable ASCII alone (octal escapes for the rest, and for \ % and ').
+# In C4IX each program reads its script from that file, so its stdin ends where
+# the script does, as it does for gcc's build and on the bare machine. Fed
+# through the console, what a program left unread was the shell's next line:
+# xmas reads no key at all, and sail quits before its script's last, and in C4IX's
+# POSIX shell their backquotes opened a command substitution that took the next
+# program's lines with it. The shell is interactive there, so the script's own
+# bytes go through its line editor not at all: ESC and backspace stay as they are.
+script() {
+    echo ": > script.in"
+    LC_ALL=C awk -v q="'" '
+        BEGIN { for (i = 1; i < 256; i++) code[sprintf("%c", i)] = i }
+        {
+            s = ""
+            for (i = 1; i <= length($0); i++) {
+                c = substr($0, i, 1); k = code[c]
+                if (c == "\\") s = s "\\\\"
+                else if (c == "%") s = s "%%"
+                else if (c == q) s = s q "\\" q q
+                else if (k < 32 || k > 126) s = s sprintf("\\%03o", k)
+                else s = s c
+            }
+            print "printf " q s "\\n" q " >> script.in"
+        }' "$1"
+}
+
 # C4IX: one boot, a marker before each
 {
     echo "cd /tmp"
@@ -94,9 +121,8 @@ done
         if [ -f "$TESTS/$g.c4ix" ]; then
             cat "$TESTS/$g.c4ix"
         else
-            echo "$(named "$g") $(args "$g")"
-            cat "$TESTS/$g.in"
-            echo
+            script "$TESTS/$g.in"
+            echo "$(named "$g") $(args "$g") < script.in"
         fi
     done
     echo "echo ==END=="

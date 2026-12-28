@@ -107,8 +107,12 @@ define bsd_host
 	$$(BSD_HOST_CC) -I $(BSD)/c4/$(1) $(sort $(foreach u,$(BSD_U_$(1)),-I$(BSD)/$(dir $(u)))) $(BSD_I_$(1)) -o $$@ $(BSD_U_$(1):%=$(BSD)/%.c) $(BSD)/c4/c4bsd.c $(2) -lm
 bsdgames-host: .bsd/host/$(1)
 endef
+# PDCurses' host objects, PDC_HOST_OBJS, are named in games/pdcurses/c4.mk,
+# which is read after this file: here, those already built are prerequisites,
+# so that a change to pdcc4.c relinks the games. On a clean tree there are none
+# yet, and the order-only pdcurses-host builds them first.
 define bsd_host_curses
-.bsd/host/$(1): $(BSD_U_$(1):%=$(BSD)/%.c) $(BSD)/c4/c4bsd.c $(BSD)/c4/c4bsd-curses.c $$(BSD_HDRS) | pdcurses-host
+.bsd/host/$(1): $(BSD_U_$(1):%=$(BSD)/%.c) $(BSD)/c4/c4bsd.c $(BSD)/c4/c4bsd-curses.c $$(BSD_HDRS) $(wildcard .pdcurses/host/lib/*.o) | pdcurses-host
 	@mkdir -p .bsd/host
 	$$(BSD_HOST_CC) -DBSD_CURSES_GAME=1 -I games/pdcurses -I $(BSD)/c4/$(1) $(sort $(foreach u,$(BSD_U_$(1)),-I$(BSD)/$(dir $(u)))) $(BSD_I_$(1)) -o $$@ $(BSD_U_$(1):%=$(BSD)/%.c) $(BSD)/c4/c4bsd.c $(BSD)/c4/c4bsd-curses.c $$(PDC_HOST_OBJS) -lm
 bsdgames-host: .bsd/host/$(1)
